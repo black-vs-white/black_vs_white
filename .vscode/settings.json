@@ -60,8 +60,7 @@
         "**/.git": true,
         "**/.hg": true,
         "**/.svn": true,
-        "**/CVS": true,
-        "tools": true
+        "**/CVS": true
     },
     "files.associations": {
         "defaults/config.json": "jsonl",

@@ -19,10 +19,10 @@ The source code in this repository is licensed under the MIT License. See the [L
 Assets are licensed separately. See [assets/LICENSE](assets/LICENSE) and [assets/ATTRIBUTIONS.txt](assets/ATTRIBUTIONS.txt) for asset-specific licensing and attribution information.
 
 ## Setup
-The project was set up so that it automatically downloads and builds the Odin compiler on windows.
-This was done to help keep the Odin version in sync between contributors.
+The project is built with the [Odin compiler](https://odin-lang.org/docs/install/) installed on your system.
+Make sure `odin` is available on your `PATH`.
 
-If you don't use vscode, make sure you run `git submodule update --init --recursive` once after cloning the repo.
+Make sure you run `git submodule update --init --recursive` once after cloning the repo.
 
 ## External Libraries Used
 - raylib
@@ -38,7 +38,6 @@ If you don't use vscode, make sure you run `git submodule update --init --recurs
 | publish          | Small helper I wrote to automate creating the description text for itch.io, including attributions.                                                                   |
 | scripts          | The scripts used for setting up and building the project. (Currently Windows Only)                                                                                    |
 | shader_templates | Simple templates for creating new shaders.                                                                                                                            |
-| tools            | Tooling to build the engine. This folder is hidden in vscode because there normally isn't a need to see it. Currently only contains a submodule to the Odin compiler. |
 | src              | The source code files.                                                                                                                                                |
 
 ## Files and descriptions:

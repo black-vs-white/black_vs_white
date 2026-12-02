@@ -31,22 +31,6 @@
                     "message": 5
                 }
             }
-        },
-        {
-            "label": "Build Tools",
-            "type": "shell",
-            "command": "scripts/build_tools.ps1",
-            "group": "none",
-            "presentation": {
-                "reveal": "silent",
-                "panel": "new",
-                "showReuseMessage": false,
-                "close": true
-            },
-            "runOptions": {
-                "runOn": "folderOpen"
-            },
-            "problemMatcher": []
         }
     ]
 }

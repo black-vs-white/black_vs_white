@@ -1,6 +1,6 @@
 {
     "$schema": "https://raw.githubusercontent.com/DanielGavin/ols/master/misc/ols.schema.json",
-    "odin_command": "tools/Odin/odin.exe",
+    "odin_command": "odin",
     "profile": "default",
     "profiles": [
         {

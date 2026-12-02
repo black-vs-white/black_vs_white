@@ -20,14 +20,14 @@ if not exist %OUT_DIR% mkdir %OUT_DIR%
 :: up in env.o
 ::
 :: Note that there is a rayGUI equivalent: -define:RAYGUI_WASM_LIB=env.o
-odin.exe build src\main_web -o:speed -target:js_wasm32 -build-mode:obj ^
+odin build src\main_web -o:speed -target:js_wasm32 -build-mode:obj ^
                     -define:RAYLIB_WASM_LIB=env.o -define:RAYGUI_WASM_LIB=env.o ^
                     -vet -vet-packages:main ^
                     -collection:sol=extern/sol ^
                     -strict-style -out:%OUT_DIR%\game
 IF %ERRORLEVEL% NEQ 0 exit /b 1
 
-for /f %%i in ('odin.exe root') do set "ODIN_PATH=%%i"
+for /f %%i in ('odin root') do set "ODIN_PATH=%%i"
 
 copy %ODIN_PATH%\core\sys\wasm\js\odin.js %OUT_DIR%
 

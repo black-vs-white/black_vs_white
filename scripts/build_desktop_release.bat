@@ -8,7 +8,7 @@ if not exist %OUT_DIR% mkdir %OUT_DIR%
 SET "_ALLOW_CONFIG_OVERRIDE=%ALLOW_CONFIG_OVERRIDE%"
 IF NOT DEFINED _ALLOW_CONFIG_OVERRIDE SET "_ALLOW_CONFIG_OVERRIDE=false"
 
-odin.exe build src\main_desktop -subsystem:windows ^
+odin.exe build src\main_desktop -subsystem:windows -o:speed ^
                      -define:ALLOW_CONFIG_OVERRIDE=%_ALLOW_CONFIG_OVERRIDE% ^
                      -vet -vet-packages:main ^
                      -collection:sol=extern/sol ^

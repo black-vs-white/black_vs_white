@@ -102,7 +102,7 @@ get_collision_CR :: proc(
 
 	collision_vector := closest - circle_pos
 	distance := magnitude(collision_vector)
-	direction := collision_vector / distance
+	direction := collision_vector / distance if distance > 0 else Vec2{0, 1}
 
 	overlap := circle_radius - distance
 	return {direction, overlap}, distance <= circle_radius
@@ -159,7 +159,7 @@ get_collision_CC :: proc(
 	collision_vector: Vec2 = other - self
 	distance := magnitude(collision_vector)
 
-	direction := collision_vector / distance
+	direction := collision_vector / distance if distance > 0 else Vec2{0, 1}
 
 	// Check if they are colliding
 	min_distance := self_radius + other_radius
@@ -223,7 +223,7 @@ handle_collisions :: proc(game: ^StateGame, player: ^Player) {
 		// starting from the next one.
 		// this ensures that we don't check the same pair twice,
 		// as well as not checking an entity against itself.
-		for &enemy, e in subslice(slice(&player.enemies), nil, fa.len(player.enemies) - 2) {
+		for &enemy, e in subslice(slice(&player.enemies), nil, fa.len(player.enemies) - 1) {
 			// Check and resolve collisions with other enemies
 			for &other in subslice(slice(&player.enemies), e + 1, nil) {
 				if col, colliding := get_collision(&enemy, &other); colliding {

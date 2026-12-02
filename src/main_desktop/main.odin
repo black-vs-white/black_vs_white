@@ -14,7 +14,7 @@ when ODIN_DEBUG {
 	global_trace_ctx: sta.Context
 }
 
-INIT_ARENA_SIZE :: 10 * mem.Megabyte when ODIN_DEBUG else 3 * mem.Megabyte
+INIT_ARENA_SIZE :: 10 * mem.Megabyte
 
 main :: proc() {
 	when !ODIN_DEBUG {

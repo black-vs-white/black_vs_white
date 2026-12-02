@@ -78,6 +78,16 @@ make_player :: proc(id: int, seed: u64) -> Player {
 	pickups := fa.create(Pickup, g_conf.performance.max_pickups.value[BUILD_MODE])
 	used_upgrades := fa.create(Upgrade, g_conf.performance.max_upgrades.value[BUILD_MODE])
 
+	// fa.create silently returns a zero-capacity array if the allocator is
+	// out of memory, so fail loudly here instead of breaking the game later
+	assert(
+		fa.cap(enemies) == g_conf.balancing.max_enemies &&
+		fa.cap(projectiles) == g_conf.performance.max_projectiles.value[BUILD_MODE] &&
+		fa.cap(pickups) == g_conf.performance.max_pickups.value[BUILD_MODE] &&
+		fa.cap(used_upgrades) == g_conf.performance.max_upgrades.value[BUILD_MODE],
+		"Failed to allocate player arrays; increase the init arena size",
+	)
+
 	player := Player {
 		id = id,
 		color = {1 - u8(id), 1 - u8(id), 1 - u8(id), 1},

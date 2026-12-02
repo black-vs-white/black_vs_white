@@ -125,8 +125,6 @@ init :: proc(init_allocator := context.allocator) {
 		}
 	}
 
-	g_obj.players = {make_player(0, 0), make_player(1, 0)}
-
 	when !#config(RAYLIB_LOGGING, false) {
 		rl.SetTraceLogLevel(.NONE)
 	}
@@ -182,7 +180,7 @@ init :: proc(init_allocator := context.allocator) {
 		push_state(
 			StateMenu {
 				{
-					1,
+					0,
 					rl.GetFontDefault(),
 					[MAIN_MENU_ITEMS]MenuItem(MainMenuAction) {
 						{"Play", .Play},
@@ -259,6 +257,8 @@ init :: proc(init_allocator := context.allocator) {
 		bbox = CircleCollisionBox{radius = g_conf.balancing.pickup.radius},
 		type = Circle{g_conf.balancing.pickup.radius},
 	}
+
+	g_obj.players = {make_player(0, 0), make_player(1, 0)}
 
 	when ODIN_OS == .JS {
 		g_obj.shader_magic = rl.LoadShader(nil, "assets/magic_web.fs")
@@ -354,8 +354,7 @@ StateMenu :: struct {
 	menu: Menu(MAIN_MENU_ITEMS, MainMenuAction),
 }
 
-StateOptions :: struct {
-}
+StateOptions :: struct {}
 
 Menu :: struct($MenuItemCount: int, $Action: typeid) {
 	selected: i32,
@@ -396,8 +395,7 @@ when ODIN_DEBUG || ODIN_OS == .JS {
 		debug_spawn_enemy: bool,
 	}
 } else {
-	DebugFields :: struct {
-	}
+	DebugFields :: struct {}
 }
 
 GameObject :: struct {
@@ -417,6 +415,7 @@ GameObject :: struct {
 	debug_flags:             DebugFlags,
 	settings:                UserSettings,
 	running:                 bool,
+	menu_stick_held:         bool,
 	screen_width:            i32,
 	screen_height:           i32,
 	last_screen_width:       i32,
@@ -638,16 +637,16 @@ handle_input_in_game :: proc(player: ^Player) {
 	}
 
 	if rl.IsGamepadAvailable(player.gamepad_id) {
-		if rl.IsGamepadButtonPressed(player.gamepad_id, rl.GamepadButton.LEFT_FACE_DOWN) {
+		if rl.IsGamepadButtonDown(player.gamepad_id, rl.GamepadButton.LEFT_FACE_DOWN) {
 			direction.y += 1
 		}
-		if rl.IsGamepadButtonPressed(player.gamepad_id, rl.GamepadButton.LEFT_FACE_UP) {
+		if rl.IsGamepadButtonDown(player.gamepad_id, rl.GamepadButton.LEFT_FACE_UP) {
 			direction.y -= 1
 		}
-		if rl.IsGamepadButtonPressed(player.gamepad_id, rl.GamepadButton.LEFT_FACE_LEFT) {
+		if rl.IsGamepadButtonDown(player.gamepad_id, rl.GamepadButton.LEFT_FACE_LEFT) {
 			direction.x -= 1
 		}
-		if rl.IsGamepadButtonPressed(player.gamepad_id, rl.GamepadButton.LEFT_FACE_RIGHT) {
+		if rl.IsGamepadButtonDown(player.gamepad_id, rl.GamepadButton.LEFT_FACE_RIGHT) {
 			direction.x += 1
 		}
 		direction.x += rl.GetGamepadAxisMovement(player.gamepad_id, rl.GamepadAxis.LEFT_X)
@@ -816,7 +815,7 @@ generate_non_weapon_upgrade :: proc(
 	upgrade_type: Maybe(UpgradeType),
 ) -> Upgrade {
 	weapon := weapon
-	for weapon != nil {
+	if weapon != nil {
 		for_weapon := rand.float32() >= 0.5
 		weapon = nil if !for_weapon else rand.choice(slice(&player.weapons)).type
 	}
@@ -839,7 +838,7 @@ generate_upgrades :: proc(player: ^Player, upgrades_wanted: int) {
 	next := rand.uint64()
 	rand.reset(player.item_rng_seed)
 	for fa.len(player.available_upgrades) < upgrades_wanted {
-		if weapon_count(player^) <= g_conf.balancing.player.weapon_count {
+		if weapon_count(player^) < g_conf.balancing.player.weapon_count {
 			upgrade_type := rand.choice(slice(&g_obj.weighted_upgrade_types))
 			weapon: Maybe(WeaponType)
 			if rand.float32() >= 0.5 {
@@ -950,6 +949,7 @@ handle_menu :: proc(
 		menu.selected -= 1
 	}
 
+	stick_held := false
 	for i in 0 ..< 2 {
 		gp := i32(i)
 		if rl.IsGamepadAvailable(gp) {
@@ -959,14 +959,22 @@ handle_menu :: proc(
 				menu.selected -= 1
 			}
 
+			// only move once per stick flick, otherwise the selection
+			// scrolls on every frame while the stick is held
 			axis := rl.GetGamepadAxisMovement(gp, rl.GamepadAxis.LEFT_Y)
-			if axis > 0.5 {
-				menu.selected += 1
-			} else if axis < -0.5 {
-				menu.selected -= 1
+			if abs(axis) > 0.5 {
+				if !g_obj.menu_stick_held {
+					if axis > 0 {
+						menu.selected += 1
+					} else {
+						menu.selected -= 1
+					}
+				}
+				stick_held = true
 			}
 		}
 	}
+	g_obj.menu_stick_held = stick_held
 
 	menu.selected %%= len(menu.items)
 
@@ -1230,6 +1238,9 @@ update_game :: proc(game: ^StateGame, dt: f32) {
 		if fa.len(player.available_upgrades) > 0 {
 			was_pressed := false
 			for uk, i in g_obj.settings.key_bindings[player.id].upgrade {
+				if i >= fa.len(player.available_upgrades) {
+					break
+				}
 				if rl.IsKeyPressed(uk) {
 					was_pressed = true
 				}
@@ -1245,7 +1256,7 @@ update_game :: proc(game: ^StateGame, dt: f32) {
 					weapon := upgrade.weapon
 					#partial switch upgrade.type {
 					case .NewWeapon:
-						if weapon_count(player) <= g_conf.balancing.player.weapon_count {
+						if weapon_count(player) < g_conf.balancing.player.weapon_count {
 							assert(weapon != nil)
 							weapon := weapon.?
 							fa.append(&player.weapons, make_weapon(weapon))
@@ -1576,7 +1587,8 @@ handle_menu_mouse :: proc(
 }
 
 set_shader_time :: proc(shader: rl.Shader, time_loc: i32, time: f64) {
-	time := time
+	// raylib reads 4 bytes for a .FLOAT uniform, so pass an f32
+	time := f32(time)
 	rl.SetShaderValue(shader, time_loc, &time, .FLOAT)
 }
 

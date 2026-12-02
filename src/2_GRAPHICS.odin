@@ -112,10 +112,10 @@ draw_entity :: proc(entity: ^Entity, visible_area: rl.Rectangle, debug_draw_coll
 
 		color = a.colors[a.current]
 
-		if !paused() {
+		if !paused() && a.duration > 0 {
 			a.duration -= 1
 		}
-		if a.duration <= 0 {
+		if a.duration == 0 {
 			entity.appearance.animation = nil
 		}
 	}
@@ -894,8 +894,11 @@ draw_balance_bar :: proc(game: ^StateGame) {
 	bar_x := BALANCE_BAR_PADDING
 	bar_y := g_obj.screen_height - BALANCE_BAR_HEIGHT - BALANCE_BAR_PADDING
 
-	// Calculate proportions
-	p1_ratio := f32(player1_enemies) / f32(total_enemies)
+	// Calculate proportions (split evenly when there are no enemies)
+	p1_ratio: f32 = 0.5
+	if total_enemies > 0 {
+		p1_ratio = f32(player1_enemies) / f32(total_enemies)
+	}
 
 	p2_width := i32(f32(bar_width) * p1_ratio)
 	p1_width := bar_width - p2_width // Ensure it fills the entire bar

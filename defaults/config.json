@@ -2,7 +2,7 @@
 	"assets": {
 		"textures": {
 			"background": {
-				"path": "assets/background.png"
+				"path": "assets/light_background.png"
 			},
 			"enemy": {
 				"invert": true,

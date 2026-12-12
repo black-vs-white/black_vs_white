@@ -1404,49 +1404,11 @@ shutdown :: proc() {
 	rl.UnloadTexture(g_obj.background)
 	rl.UnloadShader(g_obj.shader_magic)
 
-	for pa in g_obj.player_appearance {
-		if t, ok := pa.type.(TextureContainer); ok {
-			rl.UnloadTexture(t.texture)
-		}
-	}
-	if t, ok := g_obj.enemy_appearance.type.(TextureContainer); ok {
-		rl.UnloadTexture(t.texture)
-	}
-	if t, ok := g_obj.health_pack_appearance.type.(TextureContainer); ok {
-		rl.UnloadTexture(t.texture)
-	}
-	if t, ok := g_obj.xp_appearance.type.(TextureContainer); ok {
-		rl.UnloadTexture(t.texture)
-	}
-
-	// De-Initialization
-	//--------------------------------------------------------------------------------------
 	for &screen_texture in g_obj.screen_textures {
 		rl.UnloadRenderTexture(screen_texture)
 	}
 
 	rl.CloseWindow()
-
-	for &player in g_obj.players {
-		if v, ok := player.entity.appearance.type.(TextureContainer); ok {
-			rl.UnloadTexture(v.texture)
-		}
-		for &enemy in slice(&player.enemies) {
-			if v, ok := enemy.entity.appearance.type.(TextureContainer); ok {
-				rl.UnloadTexture(v.texture)
-			}
-		}
-		for &projectile in slice(&player.projectiles) {
-			if v, ok := projectile.entity.appearance.type.(TextureContainer); ok {
-				rl.UnloadTexture(v.texture)
-			}
-		}
-		for &pickup in slice(&player.pickups) {
-			if v, ok := pickup.entity.appearance.type.(TextureContainer); ok {
-				rl.UnloadTexture(v.texture)
-			}
-		}
-	}
 
 	when #config(PRINT_PEAK_MEMORY_USAGE, false) {
 		fmt.printfln("PEAK ALLOCATION SIZE (RUNTIME): %v bytes", arena.peak_used)

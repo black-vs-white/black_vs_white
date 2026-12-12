@@ -32,7 +32,7 @@ _load_settings :: proc() -> Maybe(UserSettings) {
 		g_conf.user_settings.key_bindings.player1,
 		g_conf.user_settings.key_bindings.player2,
 	}
-	user_settings.Z_available_keys = ALLOWED_KEYS
+	user_settings.Z_available_keys = ALLOWED_KEYS[:]
 
 	options := json.Marshal_Options{}
 	options.pretty = true

@@ -222,7 +222,7 @@ DrawTinyWizard :: proc(position: Vec2, scale: f32, color: rl.Color) {
 
 draw_collision_box :: proc(pos: Vec2, col: CollisionBox) {
 	color := rl.Fade(rl.GREEN, 0.6)
-	switch &c in col {
+	switch c in col {
 	case CircleCollisionBox:
 		rl.DrawCircleLinesV(pos, c.radius, color)
 	case RectangleCollisionBox:

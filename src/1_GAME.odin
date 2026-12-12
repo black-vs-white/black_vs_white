@@ -116,13 +116,11 @@ init :: proc(init_allocator := context.allocator) {
 	if tmp != nil {
 		g_obj.settings = tmp.?
 	} else {
-		g_obj.settings = UserSettings {
-			key_bindings     = {
-				g_conf.user_settings.key_bindings.player1,
-				g_conf.user_settings.key_bindings.player2,
-			},
-			Z_available_keys = ALLOWED_KEYS,
+		g_obj.settings.key_bindings = {
+			g_conf.user_settings.key_bindings.player1,
+			g_conf.user_settings.key_bindings.player2,
 		}
+		g_obj.settings.Z_available_keys = ALLOWED_KEYS[:]
 	}
 
 	when !#config(RAYLIB_LOGGING, false) {
@@ -463,7 +461,7 @@ push_state :: proc(state: State) {
 }
 
 destroy_state :: proc(state: State, ok: bool) {
-	switch &s in state {
+	switch s in state {
 	case StateGame:
 		break
 	case StateGameOver:

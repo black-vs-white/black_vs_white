@@ -28,12 +28,28 @@ Make sure you run `git submodule update --init --recursive` once after cloning t
 The build script is written in Odin itself, so it works the same on every platform:
 
 ```sh
-odin run scripts -- desktop-debug      # debug desktop build into build/debug
-odin run scripts -- desktop-release    # release desktop build (incl. assets) into build/release
-odin run scripts -- web                # release web build into build/web (requires emcc on your PATH)
-odin run scripts -- itch-description   # generate publish/GENERATED.html (requires cargo)
-odin run scripts -- help               # list all commands
+odin run scripts -- build          # debug desktop build into build/debug
+odin run scripts -- build-release  # release desktop build (incl. assets) into build/release
+odin run scripts -- build-web      # release web build into build/web (requires emcc on your PATH)
+odin run scripts -- run            # build and run the debug desktop executable
+odin run scripts -- run-release    # build and run the release desktop executable
+odin run scripts -- gen-itch       # generate publish/GENERATED.html (requires cargo)
+odin run scripts -- help           # list all commands
 ```
+
+If you have [just](https://github.com/casey/just) installed, the root `justfile` provides these shortcuts:
+
+```sh
+just build
+just build-release
+just build-web
+just run
+just run-release
+just gen-itch
+just help
+```
+
+Running `just` without a recipe lists the available shortcuts.
 
 ## External Libraries Used
 - raylib

@@ -10,10 +10,6 @@ import "core:os"
 
 import sta "sol:stack_tracking_allocator"
 
-when ODIN_DEBUG {
-	global_trace_ctx: sta.Context
-}
-
 INIT_ARENA_SIZE :: 10 * mem.Megabyte
 
 main :: proc() {
@@ -49,11 +45,8 @@ main :: proc() {
 		// and set up the stack tracking allocator
 		// this way we should get an error if we allocate memory
 		// after initialization and don't free it before shutdown
-		sta.init(&global_trace_ctx)
-		defer sta.destroy(&global_trace_ctx)
-
 		track: sta.Stack_Tracking_Allocator
-		sta.stack_tracking_allocator_init(&track, context.allocator, &global_trace_ctx)
+		sta.stack_tracking_allocator_init(&track, context.allocator)
 		defer sta.stack_tracking_allocator_destroy(&track)
 
 		defer {

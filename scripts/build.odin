@@ -8,7 +8,7 @@
 // Prerequisites (must be on your PATH):
 //   - odin  (all commands)
 //   - emcc  (web; from the emscripten SDK)
-//   - cargo (itch-description)
+//   - cargo (gen-itch)
 package build_script
 
 import "core:fmt"
@@ -45,13 +45,17 @@ main :: proc() {
 
 	ok := false
 	switch command {
-	case "desktop-debug":
+	case "build":
 		ok = build_desktop(debug = true)
-	case "desktop-release":
+	case "build-release":
 		ok = build_desktop(debug = false)
-	case "web":
+	case "build-web":
 		ok = build_web()
-	case "itch-description":
+	case "run":
+		ok = run_desktop(debug = true)
+	case "run-release":
+		ok = run_desktop(debug = false)
+	case "gen-itch":
 		ok = generate_itch_description()
 	case "help", "--help", "-h":
 		usage()
@@ -67,20 +71,30 @@ main :: proc() {
 }
 
 usage :: proc() {
-	fmt.println(`Black vs White build runner
+	from_just := false
+	if os.get_env("FROM_JUST", context.allocator) == "1" {
+		from_just = true
+	}
+
+	fmt.printfln(
+		`Black vs White build runner
 
 Usage:
-  odin run scripts -- <command>
+  %s <command>
 
 Commands:
-  desktop-debug      Build a debug desktop executable into build/debug
-  desktop-release    Build a release desktop executable (and copy assets) into build/release
-  web                Build the release web version into build/web (requires emcc on your PATH)
-  itch-description   Generate publish/GENERATED.html from the publish markdown files (requires cargo)
-  help               Show this help
+  build          Build a debug desktop executable into build/debug
+  build-release  Build a release desktop executable (and copy assets) into build/release
+  build-web      Build the release web version into build/web (requires emcc on your PATH)
+  run            Build and run the debug desktop executable
+  run-release    Build and run the release desktop executable
+  gen-itch       Generate publish/GENERATED.html from the publish markdown files (requires cargo)
+  help           Show this help
 
 Environment variables:
-  ALLOW_CONFIG_OVERRIDE   Allow config overrides in release builds (default: false)`)
+  ALLOW_CONFIG_OVERRIDE   Allow config overrides in release builds (default: false)`,
+		from_just ? "just" : "odin run scripts --",
+	)
 }
 
 build_desktop :: proc(debug: bool) -> bool {
@@ -122,6 +136,12 @@ build_desktop :: proc(debug: bool) -> bool {
 
 	fmt.printfln("Desktop build created in %s", out_dir)
 	return true
+}
+
+run_desktop :: proc(debug: bool) -> bool {
+	build_desktop(debug) or_return
+	exe_path := join("build", "debug" if debug else "release", EXE_NAME)
+	return run(exe_path)
 }
 
 build_web :: proc() -> bool {
@@ -227,9 +247,15 @@ run :: proc(command: ..string) -> bool {
 		command = full[:]
 	}
 
-	process, start_err := os.process_start({command = command, stdout = os.stdout, stderr = os.stderr})
+	process, start_err := os.process_start(
+		{command = command, stdout = os.stdout, stderr = os.stderr},
+	)
 	if start_err != nil {
-		fmt.eprintfln("Failed to start %q: %v (is it installed and on your PATH?)", name, start_err)
+		fmt.eprintfln(
+			"Failed to start %q: %v (is it installed and on your PATH?)",
+			name,
+			start_err,
+		)
 		return false
 	}
 
@@ -249,11 +275,7 @@ run :: proc(command: ..string) -> bool {
 capture :: proc(command: ..string) -> (output: string, ok: bool) {
 	state, stdout, stderr, err := os.process_exec({command = command}, context.allocator)
 	if err != nil {
-		fmt.eprintfln(
-			"Failed to run %q: %v (is it installed and on your PATH?)",
-			command[0],
-			err,
-		)
+		fmt.eprintfln("Failed to run %q: %v (is it installed and on your PATH?)", command[0], err)
 		return "", false
 	}
 	if state.exit_code != 0 {

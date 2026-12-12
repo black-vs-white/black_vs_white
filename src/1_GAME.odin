@@ -165,7 +165,7 @@ init :: proc(init_allocator := context.allocator) {
 
 	rl.SetExitKey(kb.KEY_NULL)
 
-	when !ODIN_DEBUG {
+	when !ODIN_DEBUG && ODIN_OS != .JS {
 		rl.ToggleBorderlessWindowed()
 	}
 

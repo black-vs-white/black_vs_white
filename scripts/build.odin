@@ -178,7 +178,7 @@ build_web :: proc() -> bool {
 		join(odin_root, "core", "sys", "wasm", "js", "odin.js"),
 	) or_return
 
-	wasm_obj := join(out_dir, "game.wasm.o")
+	wasm_obj := join(out_dir, "game.wasm")
 
 	// index_template.html contains the javascript code that calls the procedures in
 	// src/main_web/main_web.odin
@@ -190,10 +190,10 @@ build_web :: proc() -> bool {
 		"-o",
 		join(out_dir, "index.html"),
 		wasm_obj,
-		join(odin_root, "vendor", "raylib", "wasm", "libraylib.a"),
+		join(odin_root, "vendor", "raylib", "wasm", "libraylib.web.a"),
 		join(odin_root, "vendor", "raylib", "wasm", "libraygui.a"),
 		"-sUSE_GLFW=3",
-		"-sWASM_BIGINT",
+		"-sEXPORTED_RUNTIME_METHODS=requestFullscreen",
 		"-sWARN_ON_UNDEFINED_SYMBOLS=0",
 		"-sASSERTIONS",
 		"--shell-file",

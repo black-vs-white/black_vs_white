@@ -14,6 +14,10 @@ set_cwd_to_exe_dir :: proc() {
 	_ = os.set_working_directory(exe_dir)
 }
 
+exit :: proc(code: int) {
+	os.exit(code)
+}
+
 _load_settings :: proc() -> Maybe(UserSettings) {
 	config_file :: "assets/settings.json"
 

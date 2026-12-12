@@ -35,6 +35,11 @@ _load_settings :: proc() -> Maybe(UserSettings) {
 	return nil
 }
 
+exit :: proc(code: int) {
+	_ = code
+	g_obj.running = false
+}
+
 // Similar to raylib's LoadFileData
 _read_entire_file :: proc(
 	name: string,

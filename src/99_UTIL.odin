@@ -7,7 +7,6 @@ import rl "vendor:raylib"
 import "core:fmt"
 import "core:math"
 import "core:mem"
-import "core:os"
 
 // workaround to keep odin from complaining about an unused import
 // without having to disabling the check entirely
@@ -18,10 +17,6 @@ _ :: log
 
 kb :: rl.KeyboardKey
 Vec2 :: rl.Vector2
-
-exit :: proc(code: int) {
-	os.exit(code)
-}
 
 slice :: proc {
 	fa.slice,

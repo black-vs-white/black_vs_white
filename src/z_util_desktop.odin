@@ -10,8 +10,8 @@ import "core:path/filepath"
 set_cwd_to_exe_dir :: proc() {
 	// Set working dir to dir of executable.
 	exe_path := os.args[0]
-	exe_dir := filepath.dir(string(exe_path), context.temp_allocator)
-	os.set_current_directory(exe_dir)
+	exe_dir := filepath.dir(exe_path)
+	_ = os.set_working_directory(exe_dir)
 }
 
 _load_settings :: proc() -> Maybe(UserSettings) {
@@ -54,9 +54,11 @@ _read_entire_file :: proc(
 	data: []byte,
 	success: bool,
 ) {
-	return os.read_entire_file(name, allocator, loc)
+	err: os.Error
+	data, err = os.read_entire_file(name, allocator, loc)
+	return data, err == nil
 }
 
 _write_entire_file :: proc(name: string, data: []byte, truncate := true) -> (success: bool) {
-	return os.write_entire_file(name, data, truncate)
+	return os.write_entire_file(name, data, truncate = truncate) == nil
 }

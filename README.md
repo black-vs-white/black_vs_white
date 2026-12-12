@@ -24,6 +24,17 @@ Make sure `odin` is available on your `PATH`.
 
 Make sure you run `git submodule update --init --recursive` once after cloning the repo.
 
+## Building
+The build script is written in Odin itself, so it works the same on every platform:
+
+```sh
+odin run scripts -- desktop-debug      # debug desktop build into build/debug
+odin run scripts -- desktop-release    # release desktop build (incl. assets) into build/release
+odin run scripts -- web                # release web build into build/web (requires emcc on your PATH)
+odin run scripts -- itch-description   # generate publish/GENERATED.html (requires cargo)
+odin run scripts -- help               # list all commands
+```
+
 ## External Libraries Used
 - raylib
   - vendored from Odin
@@ -36,7 +47,7 @@ Make sure you run `git submodule update --init --recursive` once after cloning t
 | assets           | Game assets that get distributed with the game. (sprites, backgrounds, default settings, etc.)                                                                        |
 | extern           | Submodules for 3rd party code.                                                                                                                                        |
 | publish          | Small helper I wrote to automate creating the description text for itch.io, including attributions.                                                                   |
-| scripts          | The scripts used for setting up and building the project. (Currently Windows Only)                                                                                    |
+| scripts          | The cross-platform build script, written in Odin. Run `odin run scripts -- help` for the available commands.                                                          |
 | shader_templates | Simple templates for creating new shaders.                                                                                                                            |
 | src              | The source code files.                                                                                                                                                |
 

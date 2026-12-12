@@ -4,7 +4,13 @@
         {
             "label": "Build Debug",
             "type": "shell",
-            "command": "${workspaceFolder}/scripts/build_desktop_debug.bat",
+            "command": "odin",
+            "args": [
+                "run",
+                "${workspaceFolder}/scripts",
+                "--",
+                "desktop-debug"
+            ],
             "presentation": {
                 "echo": true,
                 "reveal": "silent",

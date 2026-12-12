@@ -11,14 +11,16 @@ import "core:log"
 _ :: log
 
 reset_player :: proc(player: ^Player, seed: u64) {
-	using player
-	gamepad_id = i32(player.id)
-	area = player_area(id)
-	color.r *= 1 - u8(player.id)
-	color.g *= 1 - u8(player.id)
-	color.b *= 1 - u8(player.id)
-	entity = Entity {
-		position       = Vec2{area.x + (area.width / 2), area.y + (area.height / 2)},
+	player.gamepad_id = i32(player.id)
+	player.area = player_area(player.id)
+	player.color.r *= 1 - u8(player.id)
+	player.color.g *= 1 - u8(player.id)
+	player.color.b *= 1 - u8(player.id)
+	player.entity = Entity {
+		position       = Vec2 {
+			player.area.x + (player.area.width / 2),
+			player.area.y + (player.area.height / 2),
+		},
 		velocity       = Vec2{0, 0},
 		dampening      = 0,
 		appearance     = g_obj.player_appearance[player.id],
@@ -32,17 +34,17 @@ reset_player :: proc(player: ^Player, seed: u64) {
 	fa.clear(&player.pickups)
 	fa.clear(&player.used_upgrades)
 
-	exp = {0, u32(calculate_xp_needed(2)), 1, 0}
-	iframes = 0
-	stats = {
+	player.exp = {0, u32(calculate_xp_needed(2)), 1, 0}
+	player.iframes = 0
+	player.stats = {
 		max_hp        = stat(g_conf.balancing.player.base_hp),
 		xp_multiplier = stat(f32(1.0)),
 		speed         = stat(g_conf.balancing.player.base_speed),
 		pickup_range  = stat(g_conf.balancing.player.base_pickup_range),
 	}
-	with_hp = {g_conf.balancing.player.base_hp}
-	enemy_rng_seed = seed
-	item_rng_seed = seed
+	player.with_hp = {g_conf.balancing.player.base_hp}
+	player.enemy_rng_seed = seed
+	player.item_rng_seed = seed
 
 	next := rand.uint64()
 	rand.reset(player.enemy_rng_seed)

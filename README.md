@@ -46,10 +46,12 @@ just build-web
 just run
 just run-release
 just gen-itch
+just publish-itch
 just help
 ```
 
 Running `just` without a recipe lists the available shortcuts.
+To publish to itch.io, create a root `.env` file with `ITCH_USER`, `ITCH_GAME`, and `ITCH_TAG` set; `just publish-itch` loads it automatically. The command builds the web version before uploading it with Butler.
 
 ## External Libraries Used
 - raylib

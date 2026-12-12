@@ -1,3 +1,5 @@
+set dotenv-load
+
 export FROM_JUST := "1"
 
 @default:
@@ -20,6 +22,9 @@ export FROM_JUST := "1"
 
 @gen-itch:
     odin run scripts -- gen-itch
+
+@publish-itch:
+    odin run scripts -- publish-itch
 
 @help:
     odin run scripts -- help

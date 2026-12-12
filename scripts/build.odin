@@ -9,6 +9,7 @@
 //   - odin  (all commands)
 //   - emcc  (web; from the emscripten SDK)
 //   - cargo (gen-itch)
+//   - butler (publish-itch)
 package build_script
 
 import "core:fmt"
@@ -57,6 +58,8 @@ main :: proc() {
 		ok = run_desktop(debug = false)
 	case "gen-itch":
 		ok = generate_itch_description()
+	case "publish-itch":
+		ok = publish_itch()
 	case "help", "--help", "-h":
 		usage()
 		ok = true
@@ -89,10 +92,14 @@ Commands:
   run            Build and run the debug desktop executable
   run-release    Build and run the release desktop executable
   gen-itch       Generate publish/GENERATED.html from the publish markdown files (requires cargo)
+  publish-itch   Build and publish the web version to itch.io (requires emcc and butler)
   help           Show this help
 
 Environment variables:
-  ALLOW_CONFIG_OVERRIDE   Allow config overrides in release builds (default: false)`,
+  ALLOW_CONFIG_OVERRIDE   Allow config overrides in release builds (default: false)
+  ITCH_USER               itch.io account or organization
+  ITCH_GAME               itch.io project name
+  ITCH_TAG                Butler channel to publish to`,
 		from_just ? "just" : "odin run scripts --",
 	)
 }
@@ -231,6 +238,36 @@ generate_itch_description :: proc() -> bool {
 
 	fmt.println("Generated publish/GENERATED.html")
 	return true
+}
+
+publish_itch :: proc() -> bool {
+	itch_user := os.get_env("ITCH_USER", context.allocator)
+	itch_game := os.get_env("ITCH_GAME", context.allocator)
+	itch_tag := os.get_env("ITCH_TAG", context.allocator)
+
+	missing := make([dynamic]string)
+	if itch_user == "" {
+		append(&missing, "ITCH_USER")
+	}
+	if itch_game == "" {
+		append(&missing, "ITCH_GAME")
+	}
+	if itch_tag == "" {
+		append(&missing, "ITCH_TAG")
+	}
+	if len(missing) > 0 {
+		fmt.eprintfln("Missing required environment variables: %s", strings.join(missing[:], ", "))
+		fmt.eprintln(`Create a .env file in the project root containing:
+ITCH_USER=your-itch-username
+ITCH_GAME=your-game-name
+ITCH_TAG=your-butler-channel`)
+		fmt.eprintln("Run this command through `just publish-itch` to load the .env file.")
+		return false
+	}
+
+	build_web() or_return
+	destination := fmt.aprintf("%s/%s:%s", itch_user, itch_game, itch_tag)
+	return run("butler", "push", "build/web", destination)
 }
 
 // Runs a command, forwarding its output to the console.

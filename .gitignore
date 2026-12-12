@@ -9,3 +9,4 @@ log.txt
 GENERATED.html
 *.exe
 override.json
+.env
